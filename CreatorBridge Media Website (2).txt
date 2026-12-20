@@ -1,0 +1,1552 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Menu,
+  X,
+  Megaphone,
+  Search,
+  Handshake,
+  Users,
+  Instagram,
+  Youtube,
+  ClipboardCheck,
+  Target,
+  MessageSquare,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+  Mail,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+  ChevronRight,
+  Info,
+  Home,
+} from 'lucide-react';
+
+// =============================================================================
+// DATA & CONFIGURATION
+// Easy to update creator photos, contact details, and copy in one place.
+// =============================================================================
+
+const CONTACT_INFO = {
+  businessEmail: '[ADD EMAIL HERE]',
+  instagram: '[ADD INSTAGRAM LINK HERE]',
+  location: 'India',
+};
+
+const NAV_LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Services', href: '#services' },
+  { label: 'Creators', href: '#creators' },
+  { label: 'Process', href: '#process' },
+  { label: 'Why Us', href: '#why-us' },
+  { label: 'Contact', href: '#contact' },
+];
+
+const SERVICES = [
+  {
+    icon: Megaphone,
+    title: 'Influencer Marketing',
+    description:
+      'End-to-end campaign strategy designed to align your brand message with credible voices across digital platforms.',
+  },
+  {
+    icon: Search,
+    title: 'Creator Discovery',
+    description:
+      'Curated, niche-focused identification of creators whose audience demographics and content style match your brand.',
+  },
+  {
+    icon: Handshake,
+    title: 'Brand Collaborations',
+    description:
+      'Structured paid partnership facilitation that balances creative freedom with clear brand objectives.',
+  },
+  {
+    icon: Users,
+    title: 'Creator Management',
+    description:
+      'Dedicated talent representation handling communication, briefs, scheduling, and long-term partnership growth.',
+  },
+  {
+    icon: Instagram,
+    title: 'Instagram Promotions',
+    description:
+      'Targeted Reels, Stories, and Carousel integrations crafted for high visual appeal and authentic engagement.',
+  },
+  {
+    icon: Youtube,
+    title: 'YouTube Promotions',
+    description:
+      'Dedicated integrations and Shorts collaborations that deliver deeper storytelling and lasting brand recall.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Campaign Coordination',
+    description:
+      'Seamless workflow oversight from initial outreach and content approvals through to timely publishing.',
+  },
+];
+
+// Replace `imageUrl: null` with a real image URL when ready.
+const CREATORS = [
+  {
+    name: 'Health Facts',
+    initials: 'HF',
+    followers: '151K+',
+    category: 'Health & Educational Content',
+    handle: '@healthfacts0.1',
+    instagramUrl: 'https://www.instagram.com/healthfacts0.1/',
+    imageUrl: null, // Replace with actual image path/URL later
+    accent: 'from-blue-500/20 to-cyan-500/10',
+  },
+  {
+    name: 'Mani',
+    initials: 'MN',
+    followers: '36.4K+',
+    category: "Fitness & Women's Health",
+    handle: '@fitnesswith_mani',
+    instagramUrl: 'https://www.instagram.com/fitnesswith_mani/',
+    imageUrl: null, // Replace with actual image path/URL later
+    accent: 'from-indigo-500/20 to-blue-500/10',
+  },
+  {
+    name: 'Vinita Tiwari',
+    initials: 'VT',
+    followers: '85K+',
+    category: 'Skincare, Beauty & Lifestyle',
+    handle: '@myhomeremedy',
+    instagramUrl: 'https://www.instagram.com/myhomeremedy/',
+    imageUrl: null, // Replace with actual image path/URL later
+    accent: 'from-sky-500/20 to-indigo-500/10',
+  },
+];
+
+const WHY_CHOOSE_US = [
+  {
+    icon: Target,
+    title: 'Relevant Creator Selection',
+    description:
+      'Every creator recommendation is carefully vetted for content quality, consistency, and genuine audience alignment.',
+  },
+  {
+    icon: MessageSquare,
+    title: 'Professional Communication',
+    description:
+      'Clear briefs, transparent expectations, and responsive coordination between brand teams and digital talent.',
+  },
+  {
+    icon: Layers,
+    title: 'Niche-Based Matching',
+    description:
+      'Focused specialization in skincare, beauty, health, wellness, fitness, and lifestyle communities across India.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Campaign Coordination',
+    description:
+      'Organized timeline management that removes the friction from outreach, approvals, and deliverables.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Brand-Creator Relationships',
+    description:
+      'We prioritize respectful, long-term partnerships where both brands and creators feel valued and understood.',
+  },
+  {
+    icon: Wallet,
+    title: 'Focus on Paid Collaborations',
+    description:
+      'Built strictly around meaningful, compensated brand deals that uphold professional standards on both sides.',
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    number: '01',
+    title: 'Understand Your Brand',
+    description:
+      'We align on your product, target audience, campaign goals, and preferred creative direction.',
+  },
+  {
+    number: '02',
+    title: 'Discover Relevant Creators',
+    description:
+      'We curate a tailored shortlist of creators whose niche, tone, and audience fit your brand naturally.',
+  },
+  {
+    number: '03',
+    title: 'Plan the Collaboration',
+    description:
+      'We define deliverables, timelines, messaging guidelines, and commercial terms for a smooth partnership.',
+  },
+  {
+    number: '04',
+    title: 'Coordinate the Campaign',
+    description:
+      'We oversee communication, content review, and scheduling to ensure a seamless launch.',
+  },
+];
+
+const TARGET_SECTORS = [
+  'Indian Skincare',
+  'Beauty & Personal Care',
+  'Health & Wellness',
+  'Fitness',
+  'Lifestyle Brands',
+];
+
+// =============================================================================
+// REUSABLE COMPONENTS
+// =============================================================================
+
+/** Minimal geometric SVG logo mark for CreatorBridge Media */
+function BrandLogo({ className = '' }) {
+  return (
+    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <rect
+          x="1"
+          y="1"
+          width="34"
+          height="34"
+          rx="10"
+          fill="#0A1120"
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M9 22.5C11.5 14.5 24.5 14.5 27 22.5"
+          stroke="#3B82F6"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="9.5" cy="22.5" r="2.6" fill="#FFFFFF" />
+        <circle cx="26.5" cy="22.5" r="2.6" fill="#FFFFFF" />
+        <circle cx="18" cy="14" r="2.4" fill="#3B82F6" />
+      </svg>
+      <div className="flex flex-col leading-none">
+        <span className="text-[15px] font-semibold tracking-tight text-white">
+          CreatorBridge <span className="text-blue-400 font-medium">Media</span>
+        </span>
+        <span className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">
+          Connecting Brands & Creators
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Subtle scroll reveal wrapper using IntersectionObserver */
+function Reveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-700 ease-out transform ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Hero Editorial Node/Bridge Diagram */
+function HeroBridgeVisual() {
+  const brands = ['Skincare', 'Wellness', 'Fitness', 'Lifestyle'];
+  const creators = ['Health', 'Beauty', 'Education', 'Fitness'];
+
+  return (
+    <div className="relative w-full max-w-[540px] mx-auto">
+      {/* Subtle outer ambient glow */}
+      <div className="absolute -inset-6 bg-blue-600/10 blur-3xl rounded-full pointer-events-none" />
+
+      <div className="relative rounded-3xl border border-white/10 bg-[#0A1120]/80 backdrop-blur-xl p-6 sm:p-8 shadow-2xl overflow-hidden">
+        {/* Top bar */}
+        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-7">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+            <span className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+              Partnership Architecture
+            </span>
+          </div>
+          <span className="text-[11px] font-mono text-blue-400">IN • 2026</span>
+        </div>
+
+        {/* Three-column bridge layout */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5 relative">
+          {/* Left Column: Brands */}
+          <div className="space-y-2.5 z-10">
+            <div className="text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-3 text-left">
+              Brands
+            </div>
+            {brands.map((item) => (
+              <div
+                key={item}
+                className="px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs sm:text-sm text-slate-200 font-medium flex items-center justify-between hover:border-blue-500/40 hover:bg-blue-500/[0.06] transition-colors"
+              >
+                <span>{item}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+              </div>
+            ))}
+          </div>
+
+          {/* Center Hub: CreatorBridge */}
+          <div className="relative flex flex-col items-center justify-center z-10 px-1">
+            {/* Horizontal connecting bridge lines */}
+            <div className="hidden sm:block absolute top-1/2 -left-5 w-5 h-px bg-gradient-to-r from-white/10 to-blue-500/70" />
+            <div className="hidden sm:block absolute top-1/2 -right-5 w-5 h-px bg-gradient-to-r from-blue-500/70 to-white/10" />
+
+            <div className="relative group">
+              <div className="absolute -inset-2 rounded-2xl bg-blue-500/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity" />
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border border-blue-400/40 bg-gradient-to-b from-blue-600/25 to-[#060B14] flex flex-col items-center justify-center text-center p-2 shadow-inner">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 36 36"
+                  fill="none"
+                  className="mb-1.5"
+                >
+                  <path
+                    d="M7 23C10.5 13.5 25.5 13.5 29 23"
+                    stroke="#60A5FA"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="7.5" cy="23" r="2.6" fill="#FFFFFF" />
+                  <circle cx="28.5" cy="23" r="2.6" fill="#FFFFFF" />
+                  <circle cx="18" cy="13.5" r="2.6" fill="#3B82F6" />
+                </svg>
+                <span className="text-[10px] sm:text-[11px] font-semibold text-white tracking-tight">
+                  CreatorBridge
+                </span>
+                <span className="text-[9px] text-blue-300/90 uppercase tracking-wider mt-0.5">
+                  Hub
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Creators */}
+          <div className="space-y-2.5 z-10">
+            <div className="text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-3 text-right">
+              Creators
+            </div>
+            {creators.map((item) => (
+              <div
+                key={item}
+                className="px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs sm:text-sm text-slate-200 font-medium flex items-center justify-between hover:border-blue-500/40 hover:bg-blue-500/[0.06] transition-colors"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Subtle footer note */}
+        <div className="mt-7 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Niche-Based Matching</span>
+          <span className="text-slate-300 flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+            Paid Collaborations
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Custom 404 Page View */
+function NotFoundPage({ onReturnHome }) {
+  return (
+    <div className="min-h-screen bg-[#060B14] text-white flex flex-col items-center justify-center px-6 relative overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="relative z-10 max-w-lg text-center">
+        <BrandLogo className="mb-10 justify-center" />
+        <p className="text-blue-400 font-mono text-xs tracking-[0.25em] uppercase mb-4">
+          Error 404
+        </p>
+        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white mb-4">
+          Page Not Found
+        </h1>
+        <p className="text-slate-400 text-base leading-relaxed mb-8">
+          The page you are looking for might have been moved, renamed, or does not exist. Let’s take you back to CreatorBridge Media.
+        </p>
+        <button
+          onClick={onReturnHome}
+          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/20"
+        >
+          <Home className="w-4 h-4" />
+          Return Home
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// =============================================================================
+// MAIN APPLICATION
+// =============================================================================
+
+export default function App() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [show404, setShow404] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('brand'); // 'brand' | 'creator'
+
+  // Brand Inquiry Form State
+  const [brandForm, setBrandForm] = useState({
+    fullName: '',
+    companyName: '',
+    email: '',
+    campaignType: '',
+    budgetRange: '',
+    message: '',
+  });
+  const [brandErrors, setBrandErrors] = useState({});
+  const [brandSubmitted, setBrandSubmitted] = useState(false);
+
+  // Creator Application Form State
+  const [creatorForm, setCreatorForm] = useState({
+    fullName: '',
+    handle: '',
+    followers: '',
+    niche: '',
+    email: '',
+    bio: '',
+  });
+  const [creatorErrors, setCreatorErrors] = useState({});
+  const [creatorSubmitted, setCreatorSubmitted] = useState(false);
+
+  // Initial refined splash screen fade-out
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 650);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Sticky navbar scroll listener
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Smooth scroll helper
+  const scrollToSection = (id, switchTab = null) => {
+    setMobileMenuOpen(false);
+    if (switchTab) setActiveTab(switchTab);
+    if (show404) {
+      setShow404(false);
+      setTimeout(() => {
+        const el = document.querySelector(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+      return;
+    }
+    const el = document.querySelector(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Email validation regex
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  // Handle Brand Form Submit
+  const handleBrandSubmit = (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!brandForm.fullName.trim()) errs.fullName = 'Full name is required.';
+    if (!brandForm.companyName.trim()) errs.companyName = 'Brand or company name is required.';
+    if (!brandForm.email.trim()) {
+      errs.email = 'Business email is required.';
+    } else if (!isValidEmail(brandForm.email)) {
+      errs.email = 'Please enter a valid email address.';
+    }
+    if (!brandForm.campaignType) errs.campaignType = 'Please select a campaign type.';
+    if (!brandForm.message.trim() || brandForm.message.trim().length < 10) {
+      errs.message = 'Please share a brief message (at least 10 characters).';
+    }
+
+    setBrandErrors(errs);
+    if (Object.keys(errs).length === 0) {
+      setBrandSubmitted(true);
+    }
+  };
+
+  // Handle Creator Form Submit
+  const handleCreatorSubmit = (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (!creatorForm.fullName.trim()) errs.fullName = 'Full name is required.';
+    if (!creatorForm.handle.trim()) errs.handle = 'Instagram or YouTube handle is required.';
+    if (!creatorForm.followers.trim()) errs.followers = 'Please enter your follower count.';
+    if (!creatorForm.niche.trim()) errs.niche = 'Primary content niche is required.';
+    if (!creatorForm.email.trim()) {
+      errs.email = 'Email address is required.';
+    } else if (!isValidEmail(creatorForm.email)) {
+      errs.email = 'Please enter a valid email address.';
+    }
+    if (!creatorForm.bio.trim() || creatorForm.bio.trim().length < 10) {
+      errs.bio = 'Please share a brief bio or message (at least 10 characters).';
+    }
+
+    setCreatorErrors(errs);
+    if (Object.keys(errs).length === 0) {
+      setCreatorSubmitted(true);
+    }
+  };
+
+  if (show404) {
+    return <NotFoundPage onReturnHome={() => setShow404(false)} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#060B14] text-white font-sans selection:bg-blue-600/40 selection:text-white relative overflow-x-clip">
+      {/* Subtle Loading Splash Screen */}
+      <div
+        className={`fixed inset-0 z-[100] bg-[#060B14] flex flex-col items-center justify-center transition-opacity duration-500 ${
+          isLoading ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!isLoading}
+      >
+        <div className="flex flex-col items-center gap-4">
+          <svg
+            width="44"
+            height="44"
+            viewBox="0 0 36 36"
+            fill="none"
+            className="animate-pulse"
+          >
+            <rect
+              x="1"
+              y="1"
+              width="34"
+              height="34"
+              rx="10"
+              fill="#0A1120"
+              stroke="rgba(59,130,246,0.4)"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M9 22.5C11.5 14.5 24.5 14.5 27 22.5"
+              stroke="#3B82F6"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <circle cx="9.5" cy="22.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="26.5" cy="22.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="18" cy="14" r="2.4" fill="#3B82F6" />
+          </svg>
+          <span className="text-xs uppercase tracking-[0.28em] text-slate-400">
+            CreatorBridge Media
+          </span>
+        </div>
+      </div>
+
+      {/* Subtle Ambient Background Gradients */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] bg-blue-600/[0.08] blur-[140px] rounded-full" />
+        <div className="absolute top-[42%] -right-40 w-[520px] h-[520px] bg-indigo-600/[0.06] blur-[140px] rounded-full" />
+      </div>
+
+      {/* =====================================================================
+          1. ANIMATED STICKY NAVBAR
+      ====================================================================== */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? 'bg-[#060B14]/85 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-lg shadow-black/20'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label="CreatorBridge Media Home"
+          >
+            <BrandLogo />
+          </a>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Main navigation">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection(link.href);
+                }}
+                className="text-sm text-slate-300 hover:text-white transition-colors relative group py-1"
+              >
+                {link.label}
+                <span className="absolute bottom-0 left-0 w-0 h-px bg-blue-500 transition-all duration-300 group-hover:w-full" />
+              </a>
+            ))}
+          </nav>
+
+          {/* Desktop CTA */}
+          <div className="hidden lg:block">
+            <button
+              onClick={() => scrollToSection('#contact', 'brand')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-500/30"
+            >
+              Partner With Us
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden p-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-slate-200 hover:text-white"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Slide/Fade Drawer */}
+        <div
+          className={`lg:hidden overflow-hidden transition-all duration-300 ${
+            mobileMenuOpen ? 'max-h-[460px] opacity-100' : 'max-h-0 opacity-0'
+          }`}
+        >
+          <div className="bg-[#0A1120]/95 backdrop-blur-xl border-b border-white/10 px-5 pt-3 pb-6 space-y-2 mt-3">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection(link.href);
+                }}
+                className="block py-2.5 px-3 rounded-lg text-sm text-slate-200 hover:bg-white/5 hover:text-white transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              onClick={() => scrollToSection('#contact', 'brand')}
+              className="w-full mt-3 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
+            >
+              Partner With Us
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="relative z-10">
+        {/* ===================================================================
+            2. HERO SECTION
+        ==================================================================== */}
+        <section className="pt-32 sm:pt-40 pb-20 sm:pb-28 px-5 sm:px-8">
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-14 lg:gap-10 items-center">
+            {/* Left Copy */}
+            <div className="lg:col-span-7 text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-[11px] font-medium tracking-[0.18em] text-blue-300 uppercase mb-7">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+                INDIA • INFLUENCER MARKETING & CREATOR MANAGEMENT
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-semibold tracking-tight leading-[1.08] text-white mb-6">
+                Connecting Brands with the{' '}
+                <span className="bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent">
+                  Power of Influence.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl mb-9">
+                We help ambitious brands discover the right creators, build meaningful partnerships, and create impactful influencer marketing campaigns.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <button
+                  onClick={() => scrollToSection('#creators')}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/25 hover:shadow-blue-500/35"
+                >
+                  Explore Our Network
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => scrollToSection('#contact', 'brand')}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/25 text-white text-sm font-medium transition-all"
+                >
+                  Partner With Us
+                </button>
+              </div>
+            </div>
+
+            {/* Right Editorial Visual */}
+            <div className="lg:col-span-5">
+              <HeroBridgeVisual />
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            3. ABOUT US
+        ==================================================================== */}
+        <section id="about" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+              <div className="lg:col-span-5">
+                <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                  About Us
+                </p>
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight text-white">
+                  Where Brands Meet Influence.
+                </h2>
+              </div>
+
+              <div className="lg:col-span-7 space-y-6">
+                <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+                  CreatorBridge Media is an influencer marketing agency focused on connecting brands with talented digital creators. We simplify creator discovery, manage collaboration opportunities, and help brands build authentic connections with their audiences.
+                </p>
+                <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+                  Based in India, we partner closely with modern consumer brands to curate thoughtful, paid collaborations that prioritize credibility, creative alignment, and smooth execution.
+                </p>
+              </div>
+            </Reveal>
+
+            {/* Editorial Focus Strip */}
+            <Reveal delay={120} className="mt-14 pt-8 border-t border-white/10">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500 mb-5">
+                Target Sectors We Serve
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {TARGET_SECTORS.map((sector) => (
+                  <span
+                    key={sector}
+                    className="px-4 py-2 rounded-full border border-white/10 bg-white/[0.02] text-sm text-slate-300 hover:border-blue-500/40 hover:text-white transition-colors"
+                  >
+                    {sector}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            4. OUR SERVICES
+        ==================================================================== */}
+        <section id="services" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5 bg-[#0A1120]/40">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="max-w-2xl mb-14">
+              <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                Our Services
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+                Built for Modern Brand-Creator Partnerships.
+              </h2>
+              <p className="text-slate-400 text-base leading-relaxed">
+                From initial creator discovery to seamless campaign coordination, every service is structured to make influencer marketing straightforward and dependable.
+              </p>
+            </Reveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {SERVICES.map((service, idx) => {
+                const Icon = service.icon;
+                return (
+                  <Reveal key={service.title} delay={idx * 60}>
+                    <div className="group h-full p-7 rounded-2xl border border-white/10 bg-[#0A1120]/80 hover:border-blue-500/40 hover:bg-[#0D1628] transition-all duration-300 relative overflow-hidden">
+                      <div className="w-12 h-12 rounded-xl border border-blue-500/20 bg-blue-500/10 flex items-center justify-center text-blue-400 mb-6 group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-white mb-3 tracking-tight">
+                        {service.title}
+                      </h3>
+                      <p className="text-sm text-slate-400 leading-relaxed">
+                        {service.description}
+                      </p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            5. OUR CREATOR NETWORK
+        ==================================================================== */}
+        <section id="creators" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+              <div className="max-w-2xl">
+                <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                  Our Creator Network
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+                  Curated Digital Voices.
+                </h2>
+                <p className="text-slate-400 text-base leading-relaxed">
+                  Explore creators in our roster spanning health education, fitness, women’s wellness, skincare, and lifestyle.
+                </p>
+              </div>
+              <button
+                onClick={() => scrollToSection('#contact', 'creator')}
+                className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 font-medium self-start md:self-auto transition-colors"
+              >
+                Join as a Creator
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </Reveal>
+
+            <div className="grid md:grid-cols-3 gap-7">
+              {CREATORS.map((creator, idx) => (
+                <Reveal key={creator.name} delay={idx * 90}>
+                  <article className="group h-full flex flex-col rounded-3xl border border-white/10 bg-[#0A1120] overflow-hidden hover:border-blue-500/40 transition-all duration-300">
+                    {/* Minimal Editorial Monogram / Replaceable Avatar Placeholder */}
+                    <div
+                      className={`relative h-56 bg-gradient-to-br ${creator.accent} flex flex-col items-center justify-center border-b border-white/10 overflow-hidden`}
+                    >
+                      {creator.imageUrl ? (
+                        <img
+                          src={creator.imageUrl}
+                          alt={creator.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          <div className="w-24 h-24 rounded-full border border-white/20 bg-[#060B14]/70 backdrop-blur-md flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform duration-300">
+                            <span className="text-2xl font-semibold tracking-wider text-white">
+                              {creator.initials}
+                            </span>
+                          </div>
+                          <span className="mt-4 text-[10px] uppercase tracking-[0.22em] text-slate-400/90 px-3 py-1 rounded-full border border-white/10 bg-[#060B14]/50">
+                            Profile Image Placeholder
+                          </span>
+                        </>
+                      )}
+
+                      {/* Follower Count Badge */}
+                      <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#060B14]/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">
+                        {creator.followers} Followers
+                      </div>
+                    </div>
+
+                    {/* Card Details */}
+                    <div className="p-7 flex flex-col flex-1">
+                      <p className="text-xs uppercase tracking-[0.16em] text-blue-400 font-medium mb-2">
+                        {creator.category}
+                      </p>
+                      <h3 className="text-xl font-semibold text-white tracking-tight mb-1">
+                        {creator.name}
+                      </h3>
+                      <p className="text-sm text-slate-400 mb-7">{creator.handle}</p>
+
+                      <div className="mt-auto">
+                        <a
+                          href={creator.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/15 bg-white/[0.03] hover:bg-blue-600 hover:border-blue-600 text-white text-sm font-medium transition-all duration-300"
+                        >
+                          <Instagram className="w-4 h-4" />
+                          View Instagram
+                          <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            6. WHY CHOOSE US
+        ==================================================================== */}
+        <section id="why-us" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5 bg-[#0A1120]/40">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="max-w-2xl mb-14">
+              <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                Why Choose Us
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                Focused on Quality, Clarity, and Fit.
+              </h2>
+            </Reveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
+              {WHY_CHOOSE_US.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal key={item.title} delay={idx * 60}>
+                    <div className="border-t border-white/10 pt-6">
+                      <Icon className="w-5 h-5 text-blue-400 mb-4" />
+                      <h3 className="text-lg font-semibold text-white mb-2.5 tracking-tight">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-400 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            7. HOW IT WORKS
+        ==================================================================== */}
+        <section id="process" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="max-w-2xl mb-16">
+              <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                How It Works
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+                A Simple, Four-Step Process.
+              </h2>
+              <p className="text-slate-400 text-base leading-relaxed">
+                Designed to keep brand teams and creators aligned from the very first conversation.
+              </p>
+            </Reveal>
+
+            <div className="relative grid md:grid-cols-4 gap-8">
+              {/* Desktop Horizontal Connector Line */}
+              <div className="hidden md:block absolute top-6 left-6 right-6 h-px bg-gradient-to-r from-blue-500/40 via-white/15 to-blue-500/40 pointer-events-none" />
+
+              {PROCESS_STEPS.map((step, idx) => (
+                <Reveal key={step.number} delay={idx * 100} className="relative">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="relative z-10 w-12 h-12 rounded-full border border-blue-500/40 bg-[#060B14] flex items-center justify-center text-sm font-mono font-semibold text-blue-400 shadow-lg shadow-blue-950/50">
+                      {step.number}
+                    </div>
+                    <ChevronRight className="hidden md:block lg:hidden w-4 h-4 text-slate-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2.5 tracking-tight">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    {step.description}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            8. BRAND PARTNERSHIP CTA SECTION
+        ==================================================================== */}
+        <section className="py-20 sm:py-24 px-5 sm:px-8">
+          <div className="max-w-6xl mx-auto">
+            <Reveal>
+              <div className="relative rounded-3xl border border-white/10 bg-gradient-to-br from-[#0D1930] via-[#0A1120] to-[#060B14] p-10 sm:p-16 text-center overflow-hidden">
+                <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[250px] bg-blue-600/20 blur-[100px] rounded-full pointer-events-none" />
+                <div className="relative z-10 max-w-2xl mx-auto">
+                  <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                    Brand Partnerships
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white mb-5">
+                    Let’s Create Something Influential.
+                  </h2>
+                  <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-9">
+                    Looking to collaborate with digital creators? Let’s find the right voices for your brand.
+                  </p>
+                  <button
+                    onClick={() => scrollToSection('#contact', 'brand')}
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/25"
+                  >
+                    Discuss a Campaign
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            9. CONTACT SECTION (DUAL VALIDATED FORMS)
+        ==================================================================== */}
+        <section id="contact" className="py-20 sm:py-28 px-5 sm:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="max-w-2xl mb-14">
+              <p className="text-xs uppercase tracking-[0.24em] text-blue-400 font-medium mb-4">
+                Contact
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
+                Start a Conversation.
+              </h2>
+              <p className="text-slate-400 text-base leading-relaxed">
+                Whether you are a brand planning a paid campaign or a creator looking to join our network, reach out using the appropriate form below.
+              </p>
+            </Reveal>
+
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              {/* Contact Details Panel */}
+              <Reveal className="lg:col-span-4 space-y-6">
+                <div className="p-7 rounded-2xl border border-white/10 bg-[#0A1120] space-y-6">
+                  <div>
+                    <div className="flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">
+                      <Mail className="w-4 h-4 text-blue-400" />
+                      Business Email
+                    </div>
+                    <p className="text-sm font-medium text-white break-all">
+                      {CONTACT_INFO.businessEmail}
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-5">
+                    <div className="flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">
+                      <Instagram className="w-4 h-4 text-blue-400" />
+                      Instagram
+                    </div>
+                    <p className="text-sm font-medium text-white break-all">
+                      {CONTACT_INFO.instagram}
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-5">
+                    <div className="flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">
+                      <MapPin className="w-4 h-4 text-blue-400" />
+                      Location
+                    </div>
+                    <p className="text-sm font-medium text-white">
+                      {CONTACT_INFO.location}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Honest Integration Notice */}
+                <div className="p-5 rounded-2xl border border-blue-500/20 bg-blue-500/[0.05] flex gap-3">
+                  <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    <span className="text-white font-medium">Integration Ready:</span> Forms validate input client-side and are structured for direct connection to EmailJS, Formspree, or a custom backend API. No emails are sent automatically yet.
+                  </p>
+                </div>
+              </Reveal>
+
+              {/* Dual Tabbed Forms */}
+              <Reveal delay={100} className="lg:col-span-8">
+                <div className="rounded-3xl border border-white/10 bg-[#0A1120] p-6 sm:p-9">
+                  {/* Tab Switcher */}
+                  <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-[#060B14] border border-white/10 mb-8">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('brand')}
+                      className={`py-3 px-4 rounded-xl text-sm font-medium transition-all ${
+                        activeTab === 'brand'
+                          ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Brand Inquiry
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('creator')}
+                      className={`py-3 px-4 rounded-xl text-sm font-medium transition-all ${
+                        activeTab === 'creator'
+                          ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Join Creator Network
+                    </button>
+                  </div>
+
+                  {/* TAB 1: BRAND INQUIRY FORM */}
+                  {activeTab === 'brand' && (
+                    <div>
+                      {brandSubmitted ? (
+                        <div className="py-10 px-4 text-center max-w-md mx-auto">
+                          <div className="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto mb-5">
+                            <CheckCircle2 className="w-7 h-7" />
+                          </div>
+                          <h3 className="text-xl font-semibold text-white mb-3">
+                            Form Validated (No Backend Connected)
+                          </h3>
+                          <p className="text-sm text-slate-400 leading-relaxed mb-6">
+                            Thank you, <span className="text-white">{brandForm.fullName}</span>. Your brand inquiry passed validation, however <span className="text-slate-200">no email service or backend is connected yet</span>. Connect this submit handler to EmailJS, Formspree, or your API to receive live messages.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBrandSubmitted(false);
+                              setBrandForm({
+                                fullName: '',
+                                companyName: '',
+                                email: '',
+                                campaignType: '',
+                                budgetRange: '',
+                                message: '',
+                              });
+                            }}
+                            className="px-6 py-2.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-sm text-white transition-colors"
+                          >
+                            Reset Form
+                          </button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleBrandSubmit} noValidate className="space-y-5">
+                          <div className="grid sm:grid-cols-2 gap-5">
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Full Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={brandForm.fullName}
+                                onChange={(e) =>
+                                  setBrandForm({ ...brandForm, fullName: e.target.value })
+                                }
+                                placeholder="e.g., Aarav Sharma"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {brandErrors.fullName && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {brandErrors.fullName}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Brand / Company Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={brandForm.companyName}
+                                onChange={(e) =>
+                                  setBrandForm({ ...brandForm, companyName: e.target.value })
+                                }
+                                placeholder="Your brand name"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {brandErrors.companyName && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {brandErrors.companyName}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-5">
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Business Email *
+                              </label>
+                              <input
+                                type="email"
+                                value={brandForm.email}
+                                onChange={(e) =>
+                                  setBrandForm({ ...brandForm, email: e.target.value })
+                                }
+                                placeholder="you@company.com"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {brandErrors.email && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {brandErrors.email}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Campaign Type *
+                              </label>
+                              <select
+                                value={brandForm.campaignType}
+                                onChange={(e) =>
+                                  setBrandForm({ ...brandForm, campaignType: e.target.value })
+                                }
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors"
+                              >
+                                <option value="">Select campaign type</option>
+                                <option value="Instagram Promotions">Instagram Promotions</option>
+                                <option value="YouTube Promotions">YouTube Promotions</option>
+                                <option value="Multi-Platform Campaign">Multi-Platform Campaign</option>
+                                <option value="Creator Discovery & Matching">Creator Discovery & Matching</option>
+                                <option value="Long-Term Brand Ambassador">Long-Term Brand Ambassador</option>
+                              </select>
+                              {brandErrors.campaignType && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {brandErrors.campaignType}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-slate-300 mb-2">
+                              Budget Range <span className="text-slate-500">(Optional)</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={brandForm.budgetRange}
+                              onChange={(e) =>
+                                setBrandForm({ ...brandForm, budgetRange: e.target.value })
+                              }
+                              placeholder="e.g., ₹25,000 – ₹1,00,000"
+                              className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-slate-300 mb-2">
+                              Message *
+                            </label>
+                            <textarea
+                              rows={4}
+                              value={brandForm.message}
+                              onChange={(e) =>
+                                setBrandForm({ ...brandForm, message: e.target.value })
+                              }
+                              placeholder="Tell us about your brand, goals, and preferred timeline..."
+                              className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors resize-none"
+                            />
+                            {brandErrors.message && (
+                              <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                {brandErrors.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/20"
+                          >
+                            Submit Brand Inquiry
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+
+                  {/* TAB 2: JOIN CREATOR NETWORK FORM */}
+                  {activeTab === 'creator' && (
+                    <div>
+                      {creatorSubmitted ? (
+                        <div className="py-10 px-4 text-center max-w-md mx-auto">
+                          <div className="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto mb-5">
+                            <CheckCircle2 className="w-7 h-7" />
+                          </div>
+                          <h3 className="text-xl font-semibold text-white mb-3">
+                            Application Validated (No Backend Connected)
+                          </h3>
+                          <p className="text-sm text-slate-400 leading-relaxed mb-6">
+                            Thank you, <span className="text-white">{creatorForm.fullName}</span>. Your creator application passed validation, however <span className="text-slate-200">no email service or backend is connected yet</span>. Connect this submit handler to EmailJS, Formspree, or your API to receive live submissions.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCreatorSubmitted(false);
+                              setCreatorForm({
+                                fullName: '',
+                                handle: '',
+                                followers: '',
+                                niche: '',
+                                email: '',
+                                bio: '',
+                              });
+                            }}
+                            className="px-6 py-2.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-sm text-white transition-colors"
+                          >
+                            Reset Form
+                          </button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleCreatorSubmit} noValidate className="space-y-5">
+                          <div className="grid sm:grid-cols-2 gap-5">
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Full Name *
+                              </label>
+                              <input
+                                type="text"
+                                value={creatorForm.fullName}
+                                onChange={(e) =>
+                                  setCreatorForm({ ...creatorForm, fullName: e.target.value })
+                                }
+                                placeholder="Your full name"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {creatorErrors.fullName && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {creatorErrors.fullName}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Instagram / YouTube Handle *
+                              </label>
+                              <input
+                                type="text"
+                                value={creatorForm.handle}
+                                onChange={(e) =>
+                                  setCreatorForm({ ...creatorForm, handle: e.target.value })
+                                }
+                                placeholder="@yourhandle"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {creatorErrors.handle && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {creatorErrors.handle}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-5">
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Follower Count *
+                              </label>
+                              <input
+                                type="text"
+                                value={creatorForm.followers}
+                                onChange={(e) =>
+                                  setCreatorForm({ ...creatorForm, followers: e.target.value })
+                                }
+                                placeholder="e.g., 45K"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {creatorErrors.followers && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {creatorErrors.followers}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-medium text-slate-300 mb-2">
+                                Primary Niche *
+                              </label>
+                              <input
+                                type="text"
+                                value={creatorForm.niche}
+                                onChange={(e) =>
+                                  setCreatorForm({ ...creatorForm, niche: e.target.value })
+                                }
+                                placeholder="e.g., Skincare, Fitness, Wellness"
+                                className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                              />
+                              {creatorErrors.niche && (
+                                <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  {creatorErrors.niche}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-slate-300 mb-2">
+                              Email *
+                            </label>
+                            <input
+                              type="email"
+                              value={creatorForm.email}
+                              onChange={(e) =>
+                                setCreatorForm({ ...creatorForm, email: e.target.value })
+                              }
+                              placeholder="you@email.com"
+                              className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                            />
+                            {creatorErrors.email && (
+                              <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                {creatorErrors.email}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-slate-300 mb-2">
+                              Brief Bio / Message *
+                            </label>
+                            <textarea
+                              rows={4}
+                              value={creatorForm.bio}
+                              onChange={(e) =>
+                                setCreatorForm({ ...creatorForm, bio: e.target.value })
+                              }
+                              placeholder="Tell us about your content style and audience..."
+                              className="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors resize-none"
+                            />
+                            {creatorErrors.bio && (
+                              <p className="mt-1.5 text-xs text-rose-400 flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                {creatorErrors.bio}
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-all shadow-lg shadow-blue-600/20"
+                          >
+                            Apply to Creator Network
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* =====================================================================
+          10. FOOTER
+      ====================================================================== */}
+      <footer className="border-t border-white/10 bg-[#04080F] relative z-10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+            {/* Brand Column */}
+            <div className="lg:col-span-4 space-y-5">
+              <BrandLogo />
+              <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
+                An influencer marketing and creator management agency in India connecting ambitious brands with relevant digital voices for meaningful paid collaborations.
+              </p>
+            </div>
+
+            {/* Quick Links */}
+            <div className="lg:col-span-2">
+              <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                Navigation
+              </h4>
+              <ul className="space-y-2.5 text-sm text-slate-400">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection(link.href);
+                      }}
+                      className="hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Services */}
+            <div className="lg:col-span-3">
+              <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                Services
+              </h4>
+              <ul className="space-y-2.5 text-sm text-slate-400">
+                {SERVICES.slice(0, 6).map((s) => (
+                  <li key={s.title}>
+                    <a
+                      href="#services"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection('#services');
+                      }}
+                      className="hover:text-white transition-colors"
+                    >
+                      {s.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact Placeholders */}
+            <div className="lg:col-span-3">
+              <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                Connect
+              </h4>
+              <div className="space-y-3 text-sm text-slate-400">
+                <p className="flex items-start gap-2.5 break-all">
+                  <Mail className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                  <span>{CONTACT_INFO.businessEmail}</span>
+                </p>
+                <p className="flex items-start gap-2.5 break-all">
+                  <Instagram className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                  <span>{CONTACT_INFO.instagram}</span>
+                </p>
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                  <span>{CONTACT_INFO.location}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© 2026 CreatorBridge Media. All rights reserved.</p>
+            <button
+              onClick={() => {
+                setShow404(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-slate-500 hover:text-blue-400 transition-colors underline underline-offset-4"
+            >
+              Preview 404 Page
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
